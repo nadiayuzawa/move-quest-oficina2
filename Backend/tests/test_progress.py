@@ -1,37 +1,12 @@
-import os
-import unittest
-from importlib.util import module_from_spec, spec_from_file_location
-from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import ANY, Mock, patch
 
 from fastapi.testclient import TestClient
 
-
-class ProgressTestCase(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        app_path = Path(__file__).resolve().parents[1] / "app" / "main.py"
-        spec = spec_from_file_location("_move_quest_progress_test_app", app_path)
-        cls.backend = module_from_spec(spec)
-
-        # main.py lê a configuração e cria os clientes durante a importação.
-        test_env = {
-            "SUPABASE_URL": "https://supabase.invalid",
-            "SUPABASE_KEY": "test-public-key",
-            "SUPABASE_SERVICE_ROLE_KEY": "test-service-role-key",
-            "BACKEND_URL": "http://127.0.0.1:8000",
-            "TOTAL_LEVELS": "3",
-        }
-        with (
-            patch.dict(os.environ, test_env),
-            patch("dotenv.load_dotenv", return_value=False),
-            patch("supabase.create_client"),
-        ):
-            spec.loader.exec_module(cls.backend)
+from backend_test_case import BackendTestCase
 
 
-class NextLastLevelTest(ProgressTestCase):
+class NextLastLevelTest(BackendTestCase):
     def test_completing_first_level_unlocks_second_level(self):
         self.assertEqual(self.backend.next_last_level(1, 1), 2)
 
@@ -42,7 +17,7 @@ class NextLastLevelTest(ProgressTestCase):
         self.assertEqual(self.backend.next_last_level(3, 3), 3)
 
 
-class ProgressRoutesTest(ProgressTestCase):
+class ProgressRoutesTest(BackendTestCase):
     player_id = "00000000-0000-4000-8000-000000000001"
 
     def setUp(self):
