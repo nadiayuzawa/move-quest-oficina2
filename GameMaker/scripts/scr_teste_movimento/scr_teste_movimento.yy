@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_teste_movimento",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_teste_movimento",
+  "parent":{
+    "name":"moveQuestOficina",
+    "path":"moveQuestOficina.yyp",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

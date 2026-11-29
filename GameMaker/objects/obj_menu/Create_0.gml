@@ -6,6 +6,12 @@ for (var _i = 1; _i <= parameter_count(); _i++)
         game_end();
         exit;
     }
+    if (parameter_string(_i) == "--testar-movimento")
+    {
+        testar_movimento();
+        game_end();
+        exit;
+    }
 }
 
 // Botão NOVO JOGO
