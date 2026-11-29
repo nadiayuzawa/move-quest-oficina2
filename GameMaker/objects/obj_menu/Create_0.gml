@@ -1,3 +1,13 @@
+for (var _i = 1; _i <= parameter_count(); _i++)
+{
+    if (parameter_string(_i) == "--testar-fila")
+    {
+        testar_fila_comandos();
+        game_end();
+        exit;
+    }
+}
+
 // Botão NOVO JOGO
 btn_novo_w = 260;
 btn_novo_h = 70;
