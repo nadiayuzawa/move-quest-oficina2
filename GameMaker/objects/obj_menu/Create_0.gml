@@ -12,6 +12,11 @@ for (var _i = 1; _i <= parameter_count(); _i++)
         game_end();
         exit;
     }
+    if (parameter_string(_i) == "--testar-colisao")
+    {
+        room_goto(rm_teste_colisao);
+        exit;
+    }
 }
 
 // Botão NOVO JOGO
