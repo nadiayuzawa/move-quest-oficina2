@@ -17,6 +17,25 @@ for (var _i = 1; _i <= parameter_count(); _i++)
         room_goto(rm_teste_colisao);
         exit;
     }
+    if (parameter_string(_i) == "--testar-progresso")
+    {
+        var _porta = _i < parameter_count() ? parameter_string(_i + 1) : "";
+        if (string_length(_porta) == 0 || string_length(_porta) > 5 || string_digits(_porta) != _porta)
+        {
+            show_debug_message("[Progresso] FALHOU - Porta local inválida");
+            game_end();
+            exit;
+        }
+        global.porta_teste_progresso = real(_porta);
+        if (global.porta_teste_progresso < 1 || global.porta_teste_progresso > 65535)
+        {
+            show_debug_message("[Progresso] FALHOU - Porta local fora do intervalo");
+            game_end();
+            exit;
+        }
+        room_goto(rm_teste_progresso);
+        exit;
+    }
 }
 
 // Botão NOVO JOGO
