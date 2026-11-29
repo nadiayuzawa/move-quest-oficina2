@@ -16,6 +16,7 @@ if (request_id == logout_request) {
 
             // Limpar dados da sessão
             global.logged_in = false;
+            global.todas_fases_concluidas = false;
             global.player_name = "";
             global.player_id = "";
             global.flow_id = "";
