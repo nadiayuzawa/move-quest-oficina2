@@ -145,3 +145,13 @@ class ProgressRoutesTest(BackendTestCase):
 
         self.assertEqual(response.status_code, 422)
         self.database.table.assert_not_called()
+
+    def test_get_progress_returns_error_when_database_read_fails(self):
+        self.last_level_lookup.execute.side_effect = RuntimeError("Falha simulada na leitura")
+
+        response = self.client.get(f"/progress/{self.player_id}")
+
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.json(), {"detail": "Não foi possível consultar o progresso."})
+        self.player_lookup.execute.assert_called_once_with()
+        self.last_level_lookup.execute.assert_called_once_with()
