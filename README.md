@@ -176,7 +176,7 @@ Em `/jogo/`, o HTML5 usa a mesma origem para chamar a API. Para testar com **Exe
 
 ## 5. Execução dos testes automatizados
 
-Execute os comandos abaixo no PowerShell, a partir da raiz do repositório na branch `master`. Para os comandos Python, use o ambiente virtual com as dependências do backend instaladas, conforme a seção 3. Para as suítes do jogo e de integração, use o alvo Windows com VM no GameMaker.
+Execute os comandos abaixo no PowerShell, a partir da raiz do repositório na branch `main`. Para os comandos Python, use o ambiente virtual com as dependências do backend instaladas, conforme a seção 3. Para as suítes do jogo e de integração, use o alvo Windows com VM no GameMaker.
 
 ### 5.1 Testes do backend
 
