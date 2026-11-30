@@ -19,6 +19,30 @@ function progresso_resetar()
 	global.progresso_falhou = false;
 }
 
+/// Limpa a sessão e descarta respostas e reenvios locais da conta anterior.
+function progresso_encerrar_sessao()
+{
+    global.logged_in = false;
+    global.todas_fases_concluidas = false;
+    global.player_name = "";
+    global.player_id = "";
+    global.flow_id = "";
+    global.session_token = "";
+    progresso_resetar();
+
+    with (obj_progresso)
+    {
+        req_carregar = -1;
+        req_reset = -1;
+        ds_map_clear(req_salvar);
+        pendentes = [];
+        alarm[0] = -1;
+        alarm[1] = -1;
+        tentativas_carregar = 0;
+        tentativas_salvar = 0;
+    }
+}
+
 /// T38 - A fase _n já foi concluída?
 function progresso_fase_concluida(_n)
 {

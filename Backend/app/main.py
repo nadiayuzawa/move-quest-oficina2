@@ -2,12 +2,15 @@
 import os
 import uuid
 import json
+import secrets
+from hashlib import sha256
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Response
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
@@ -36,6 +39,7 @@ BACKEND_URL = os.getenv(
 ).rstrip("/")
 
 FLOW_EXPIRATION_MINUTES = 10
+SESSION_EXPIRATION_HOURS = 8
 TOTAL_LEVELS = int(os.getenv("TOTAL_LEVELS", "3"))
 
 # =====================================================
@@ -75,16 +79,16 @@ if cors_allowed_origins:
         CORSMiddleware,
         allow_origins=cors_allowed_origins,
         allow_methods=["GET", "POST"],
-        allow_headers=["Content-Type"],
+        allow_headers=["Authorization", "Content-Type"],
     )
 
 # Protótipo local.
 # Em produção, utilizar Redis ou banco compartilhado.
 login_flows = {}
 
-# Sessões autenticadas (flow_id -> access_token).
-# Utilizado para identificar e encerrar sessões no logout.
+# Sessões autenticadas indexadas pelo hash da credencial do jogo.
 active_sessions = {}
+game_bearer = HTTPBearer(auto_error=False)
 
 # =====================================================
 # MODELOS
@@ -129,6 +133,35 @@ def get_valid_flow(flow_id: str):
     return flow
 
 
+def credential_digest(credential: str) -> str:
+    return sha256(credential.encode("utf-8")).hexdigest()
+
+
+def require_game_credential(
+    authorization: HTTPAuthorizationCredentials | None = Depends(game_bearer),
+) -> str:
+    if authorization is None:
+        raise HTTPException(
+            401, "Credencial de sessão necessária.", headers={"WWW-Authenticate": "Bearer"}
+        )
+    return credential_digest(authorization.credentials)
+
+
+def require_game_session(digest: str = Depends(require_game_credential)) -> dict:
+    session = active_sessions.get(digest)
+    if session and datetime.now(timezone.utc) < session["expires_at"]:
+        return session
+    active_sessions.pop(digest, None)
+    raise HTTPException(
+        401, "Sessão inválida ou expirada.", headers={"WWW-Authenticate": "Bearer"}
+    )
+
+
+def authorize_player(player_id: str, session: dict):
+    if session["player_id"] != player_id:
+        raise HTTPException(403, "A sessão não pode acessar o progresso deste jogador.")
+
+
 def read_html_file(filename: str) -> str:
     """
     Lê um arquivo HTML localizado na pasta templates.
@@ -165,11 +198,14 @@ def home():
 # =====================================================
 
 @app.get("/auth/start")
-def start_login():
+def start_login(response: Response):
 
     flow_id = str(uuid.uuid4())
+    session_token = secrets.token_urlsafe(32)
+    response.headers["Cache-Control"] = "no-store"
 
     login_flows[flow_id] = {
+        "credential_digest": credential_digest(session_token),
         "status": "pending",
         "player": None,
         "expires_at": (
@@ -180,7 +216,8 @@ def start_login():
 
     return {
         "flow_id": flow_id,
-        "login_url": f"{BACKEND_URL}/auth/login/{flow_id}"
+        "login_url": f"{BACKEND_URL}/auth/login/{flow_id}",
+        "session_token": session_token
     }
 
 
@@ -349,7 +386,12 @@ def complete_login(data: CompleteLogin):
         flow["status"] = "success"
         flow["player"] = player
 
-        active_sessions[data.flow_id] = data.access_token
+        active_sessions[flow["credential_digest"]] = {
+            "flow_id": data.flow_id,
+            "player_id": player["id"],
+            "access_token": data.access_token,
+            "expires_at": datetime.now(timezone.utc) + timedelta(hours=SESSION_EXPIRATION_HOURS),
+        }
 
         return {
             "status": "success",
@@ -384,9 +426,14 @@ def complete_login(data: CompleteLogin):
 # =====================================================
 
 @app.get("/auth/status/{flow_id}")
-def login_status(flow_id: str):
+def login_status(flow_id: str, response: Response, digest: str = Depends(require_game_credential)):
 
     flow = get_valid_flow(flow_id)
+    if not secrets.compare_digest(digest, flow["credential_digest"]):
+        raise HTTPException(
+            401, "Credencial inválida para este fluxo.", headers={"WWW-Authenticate": "Bearer"}
+        )
+    response.headers["Cache-Control"] = "no-store"
 
     return {
         "status": flow["status"],
@@ -398,26 +445,26 @@ def login_status(flow_id: str):
 # =====================================================
 
 @app.post("/auth/logout")
-def logout(data: LogoutRequest):
-
-    # Localizar sessão do jogador
-    access_token = active_sessions.get(data.flow_id)
-
-    if not access_token:
+def logout(
+    data: LogoutRequest,
+    digest: str = Depends(require_game_credential),
+    session: dict = Depends(require_game_session),
+):
+    if session["flow_id"] != data.flow_id:
         raise HTTPException(
             status_code=401,
-            detail="Sessão não encontrada ou já encerrada."
+            detail="A sessão não corresponde ao fluxo informado."
         )
 
     try:
         # Encerrar sessão no Supabase
         auth_client.auth.admin.sign_out(
-            access_token,
+            session["access_token"],
             "local"
         )
 
         # Remover sessão armazenada
-        active_sessions.pop(data.flow_id, None)
+        active_sessions.pop(digest, None)
 
         # Atualizar status do fluxo
         flow = login_flows.get(data.flow_id)
@@ -526,12 +573,13 @@ def ensure_player_exists(player_id: str):
 # =====================================================
 
 @app.get("/progress/{player_id}")
-def get_progress(player_id: UUID):
+def get_progress(player_id: UUID, session: dict = Depends(require_game_session)):
     """
     T41 - Recupera a última fase e as fases concluídas.
     """
 
     player_id = str(player_id)
+    authorize_player(player_id, session)
 
     ensure_player_exists(player_id)
 
@@ -557,19 +605,19 @@ def get_progress(player_id: UUID):
 # =====================================================
 
 @app.post("/progress/complete")
-def complete_level(data: CompleteLevel):
+def complete_level(data: CompleteLevel, session: dict = Depends(require_game_session)):
     """
     T42 - Registra a conclusão de uma fase e salva o progresso.
     """
 
+    player_id = str(data.player_id)
+    authorize_player(player_id, session)
     if data.level > TOTAL_LEVELS:
 
         raise HTTPException(
             400,
             f"Fase inválida. O jogo possui {TOTAL_LEVELS} fases."
         )
-
-    player_id = str(data.player_id)
 
     ensure_player_exists(player_id)
 
@@ -644,12 +692,13 @@ def complete_level(data: CompleteLevel):
 # =====================================================
 
 @app.post("/progress/reset/{player_id}")
-def reset_progress(player_id: UUID):
+def reset_progress(player_id: UUID, session: dict = Depends(require_game_session)):
     """
     Reinicia o progresso do jogador.
     """
 
     player_id = str(player_id)
+    authorize_player(player_id, session)
 
     ensure_player_exists(player_id)
 

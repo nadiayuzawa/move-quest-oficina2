@@ -25,6 +25,7 @@ global.backend_url = backend_url;
 
 flow_id = "";
 login_token = "";
+if (!variable_global_exists("session_token")) global.session_token = "";
 player_name = "";
 
 request_start = -1;

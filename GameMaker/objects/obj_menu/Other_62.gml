@@ -15,11 +15,7 @@ if (request_id == logout_request) {
         if (response.status == "success") {
 
             // Limpar dados da sessão
-            global.logged_in = false;
-            global.todas_fases_concluidas = false;
-            global.player_name = "";
-            global.player_id = "";
-            global.flow_id = "";
+            progresso_encerrar_sessao();
 
             show_debug_message(
                 "Logout realizado com sucesso!"
@@ -29,6 +25,10 @@ if (request_id == logout_request) {
 
         }
 
+    } else if (status_code == 401) {
+        progresso_encerrar_sessao();
+        show_message("Sua sessão expirou. Entre novamente.");
+        room_goto(rm_menu);
     } else {
 
         show_debug_message(

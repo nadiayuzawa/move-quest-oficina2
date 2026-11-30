@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import ANY, Mock, patch
 
@@ -21,7 +22,17 @@ class ProgressRoutesTest(BackendTestCase):
     player_id = "00000000-0000-4000-8000-000000000001"
 
     def setUp(self):
-        self.client = self.enterContext(TestClient(self.backend.app))
+        token = "test-progress-session"
+        digest = self.backend.credential_digest(token)
+        self.enterContext(patch.object(self.backend, "active_sessions", {
+            digest: {
+                "player_id": self.player_id,
+                "expires_at": datetime.now(timezone.utc) + timedelta(hours=1),
+            },
+        }))
+        self.client = self.enterContext(TestClient(
+            self.backend.app, headers={"Authorization": f"Bearer {token}"}
+        ))
         self.players = Mock()
         self.player_progress = Mock()
         self.level_progress = Mock()

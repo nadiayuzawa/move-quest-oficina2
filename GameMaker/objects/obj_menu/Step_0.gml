@@ -78,10 +78,11 @@ if (global.logged_in) {
         !logout_pending
     ) {
 
-        if (global.flow_id != "") {
+        if (global.flow_id != "" && global.session_token != "") {
 
             var headers = ds_map_create();
             ds_map_add(headers, "Content-Type", "application/json");
+            ds_map_add(headers, "Authorization", "Bearer " + global.session_token);
 
             var body = json_stringify({
                 flow_id: global.flow_id

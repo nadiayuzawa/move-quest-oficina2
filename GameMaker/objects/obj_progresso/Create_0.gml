@@ -16,7 +16,11 @@ tentativas_salvar = 0;
 /// GET /progress/{player_id}
 carregar_progresso = function()
 {
-    req_carregar = http_get(global.backend_url + "/progress/" + global.player_id);
+    if (global.session_token == "") return;
+    var headers = ds_map_create();
+    headers[? "Authorization"] = "Bearer " + global.session_token;
+    req_carregar = http_request(global.backend_url + "/progress/" + global.player_id, "GET", headers, "");
+    ds_map_destroy(headers);
 
     if (req_carregar < 0) falha_carregar();
 };
@@ -24,8 +28,10 @@ carregar_progresso = function()
 /// POST /progress/complete
 enviar_fase = function(_fase)
 {
+    if (global.session_token == "") return;
     var headers = ds_map_create();
     ds_map_add(headers, "Content-Type", "application/json");
+    ds_map_add(headers, "Authorization", "Bearer " + global.session_token);
 
     var corpo = json_stringify({
         player_id: global.player_id,
@@ -42,8 +48,10 @@ enviar_fase = function(_fase)
 /// POST /progress/reset/{player_id}
 resetar_progresso = function()
 {
+    if (global.session_token == "") return;
     var headers = ds_map_create();
     ds_map_add(headers, "Content-Type", "application/json");
+    ds_map_add(headers, "Authorization", "Bearer " + global.session_token);
 
     req_reset = http_request(
         global.backend_url + "/progress/reset/" + global.player_id,

@@ -13,6 +13,7 @@ PLAYER_ID = "00000000-0000-4000-8000-000000000052"
 LOAD_PATH = f"/progress/{PLAYER_ID}"
 SAVE_PATH = "/progress/complete"
 SAVE_BODY = {"player_id": PLAYER_ID, "level": 2}
+AUTHORIZATION = "Bearer test-progress-session"
 
 
 class ProgressAPI(HTTPServer):
@@ -37,6 +38,9 @@ class ProgressHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.headers.get("Authorization") != AUTHORIZATION:
+            self.send_error(401)
+            return
         self.server.requests.append(("GET", self.path, None))
         if self.path == LOAD_PATH:
             self.send_progress(2, [1])
@@ -44,6 +48,9 @@ class ProgressHandler(BaseHTTPRequestHandler):
             self.send_error(404)
 
     def do_POST(self):
+        if self.headers.get("Authorization") != AUTHORIZATION:
+            self.send_error(401)
+            return
         try:
             length = int(self.headers.get("Content-Length", "0"))
             body = json.loads(self.rfile.read(length))
@@ -91,6 +98,9 @@ def run_integration(runner, game):
                 print(line)
 
         expected_requests = [("GET", LOAD_PATH, None), ("POST", SAVE_PATH, SAVE_BODY)]
+        if result.returncode != 0:
+            error = result.stderr.decode("utf-8", errors="replace").strip()
+            raise RuntimeError(f"Runner encerrou com código {result.returncode}: {error}")
         if api.requests != expected_requests:
             raise RuntimeError(f"Requisições HTTP inesperadas: {api.requests!r}")
 
@@ -100,7 +110,7 @@ def run_integration(runner, game):
             "[Progresso] OK - Salvar",
         ]
         progress_log = [line for line in lines if line.startswith("[Progresso]") or line in expected_log]
-        if result.returncode != 0 or progress_log != expected_log:
+        if progress_log != expected_log:
             raise RuntimeError(f"Resultado inesperado do Runner (código {result.returncode}).")
 
     print("Integração GameMaker–API: 2 testes passaram.")

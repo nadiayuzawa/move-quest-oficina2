@@ -7,6 +7,14 @@ var id_req = async_load[? "id"];
 var http = ds_map_exists(async_load, "http_status") ? async_load[? "http_status"] : -1;
 var ok = (async_load[? "status"] == 0 && http >= 200 && http < 300);
 
+if (http == 401 && (id_req == req_carregar || id_req == req_reset || ds_map_exists(req_salvar, id_req)))
+{
+    progresso_encerrar_sessao();
+    show_message("Sua sessão expirou. Entre novamente.");
+    room_goto(rm_menu);
+    exit;
+}
+
 
 // ---------- T41 - Leitura do progresso ----------
 if (id_req == req_carregar)

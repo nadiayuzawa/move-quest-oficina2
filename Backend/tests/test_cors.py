@@ -27,10 +27,11 @@ class CorsTest(BackendTestCase):
         preflight = self.client.options("/progress/complete", headers={
             "Origin": self.allowed_origin,
             "Access-Control-Request-Method": "POST",
-            "Access-Control-Request-Headers": "content-type",
+            "Access-Control-Request-Headers": "authorization,content-type",
         })
         self.assertEqual(preflight.status_code, 200)
         self.assertEqual(preflight.headers.get("access-control-allow-origin"), self.allowed_origin)
+        self.assertIn("authorization", preflight.headers["access-control-allow-headers"].lower())
 
     def test_does_not_allow_other_origin(self):
         response = self.client.get("/auth/start", headers={"Origin": self.other_origin})
@@ -40,7 +41,7 @@ class CorsTest(BackendTestCase):
         preflight = self.client.options("/progress/complete", headers={
             "Origin": self.other_origin,
             "Access-Control-Request-Method": "POST",
-            "Access-Control-Request-Headers": "content-type",
+            "Access-Control-Request-Headers": "authorization,content-type",
         })
         self.assertEqual(preflight.status_code, 400)
         self.assertNotIn("access-control-allow-origin", preflight.headers)

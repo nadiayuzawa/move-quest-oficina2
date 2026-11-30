@@ -17,6 +17,7 @@ if (request_id == request_start) {
         );
 
         flow_id = response.flow_id;
+        login_token = response.session_token;
 
         if (os_browser != browser_not_a_browser)
         {
@@ -56,7 +57,6 @@ if (request_id == request_status) {
 		var result = async_load[? "result"];
 
 		show_debug_message("HTTP STATUS: " + string(status_code));
-		show_debug_message("RESPOSTA DO BACKEND: " + result);
 
         var response = json_parse(
             async_load[? "result"]
@@ -76,6 +76,8 @@ if (request_id == request_status) {
             global.player_id = response.player.id;
 			
 			global.flow_id = flow_id;
+            global.session_token = login_token;
+            login_token = "";
 
             login_message = "Login realizado com sucesso!";
 
