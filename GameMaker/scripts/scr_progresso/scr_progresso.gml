@@ -2,8 +2,13 @@
 // O progresso fica no banco (via backend). Aqui existe uma cópia local
 // para o jogo consultar sem esperar a rede.
 
-// No HTML5, as rotas começam com / e usam a origem que serve o jogo.
-global.backend_url = os_browser == browser_not_a_browser ? "http://127.0.0.1:8000" : "";
+// Windows e a prévia HTML5 usam a API local. Em /jogo/, a API está na mesma origem.
+global.backend_url = "";
+if (os_browser == browser_not_a_browser
+    || string_pos("http://127.0.0.1:51264/", parameter_string(0)) == 1)
+{
+    global.backend_url = "http://127.0.0.1:8000";
+}
 
 global.progresso_ultima_fase = 1;      // fase em que o jogador deve continuar
 global.progresso_concluidas  = [];     // números das fases já concluídas, ex.: [1, 2]
@@ -55,12 +60,11 @@ function progresso_fase_concluida(_n)
 }
 
 /// T41 - Fase em que o jogo deve começar ao apertar JOGAR.
-/// Última fase do jogador; se ele já zerou o jogo, recomeça da fase 1.
+/// Fase salva pelo jogador, inclusive depois de concluir todas as fases.
 function progresso_fase_inicial()
 {
     var total = array_length(global.salas_fases);
 
-    if (array_length(global.progresso_concluidas) >= total) return 1;
 
     return clamp(global.progresso_ultima_fase, 1, total);
 }

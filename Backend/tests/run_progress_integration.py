@@ -29,7 +29,7 @@ class ProgressHandler(BaseHTTPRequestHandler):
             "last_level": last_level,
             "completed_levels": completed_levels,
             "total_levels": 3,
-            "all_completed": False,
+            "all_completed": len(completed_levels) == 3,
         }).encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
@@ -43,7 +43,10 @@ class ProgressHandler(BaseHTTPRequestHandler):
             return
         self.server.requests.append(("GET", self.path, None))
         if self.path == LOAD_PATH:
-            self.send_progress(2, [1])
+            if ("POST", SAVE_PATH, SAVE_BODY) in self.server.requests:
+                self.send_progress(3, [1, 2, 3])
+            else:
+                self.send_progress(2, [1])
         else:
             self.send_error(404)
 
@@ -97,7 +100,9 @@ def run_integration(runner, game):
             if line.startswith("[Progresso]") or line == "Fase 2 salva no backend.":
                 print(line)
 
-        expected_requests = [("GET", LOAD_PATH, None), ("POST", SAVE_PATH, SAVE_BODY)]
+        expected_requests = [
+            ("GET", LOAD_PATH, None), ("POST", SAVE_PATH, SAVE_BODY), ("GET", LOAD_PATH, None)
+        ]
         if result.returncode != 0:
             error = result.stderr.decode("utf-8", errors="replace").strip()
             raise RuntimeError(f"Runner encerrou com código {result.returncode}: {error}")
@@ -108,12 +113,13 @@ def run_integration(runner, game):
             "[Progresso] OK - Carregar",
             "Fase 2 salva no backend.",
             "[Progresso] OK - Salvar",
+            "[Progresso] OK - Retomar após concluir todas as fases",
         ]
         progress_log = [line for line in lines if line.startswith("[Progresso]") or line in expected_log]
         if progress_log != expected_log:
             raise RuntimeError(f"Resultado inesperado do Runner (código {result.returncode}).")
 
-    print("Integração GameMaker–API: 2 testes passaram.")
+    print("Integração GameMaker–API: 3 testes passaram.")
 
 
 def main():

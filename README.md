@@ -1,13 +1,40 @@
 # Move Quest — Guia de configuração para desenvolvedores
 
+> **[Jogar Move Quest na Web](https://move-quest-oficina2.onrender.com/jogo/)**
+
 ## 1. Visão geral do Move Quest
+
+Projeto desenvolvido para a disciplina **Oficina de Integração 2**, em parceria com o projeto de extensão **ELLP — Ensino Lúdico de Lógica e Programação**.
+
+A proposta consiste no desenvolvimento de um jogo educativo em que o jogador deverá criar uma sequência de comandos para movimentar um personagem por um tabuleiro até alcançar um objetivo.
 
 Este documento apresenta as instruções para desenvolvedores que desejam acessar o ambiente do Move Quest, configurar as credenciais necessárias e executar o backend responsável pela autenticação Google.
 
 - **Backend** — Python + FastAPI
 - **Autenticação** — Google OAuth + Supabase Auth
 - **Banco de dados** — Supabase PostgreSQL
-- **Cliente** — GameMaker (Windows)
+- **Cliente** — GameMaker (Windows e HTML5)
+
+### Sobre o projeto
+
+O jogo será composto por um tabuleiro dividido em células. Em cada fase, o personagem inicia em uma determinada posição e deverá chegar até um objetivo localizado em outro ponto do mapa.
+
+Para movimentar o personagem, o jogador poderá inserir quatro tipos de comandos:
+
+- ⬆️ Cima
+- ⬇️ Baixo
+- ⬅️ Esquerda
+- ➡️ Direita
+
+Os comandos escolhidos serão adicionados a uma sequência. Depois de finalizar a programação, o jogador poderá pressionar **Play** para que o personagem execute os movimentos na ordem definida.
+
+A proposta inicial prevê **três fases**, com aumento gradual de dificuldade:
+
+- **Fase 1:** introdução à mecânica e movimentação básica;
+- **Fase 2:** inclusão de obstáculos;
+- **Fase 3:** aumento da quantidade de obstáculos e da complexidade do caminho.
+
+O objetivo é estimular o raciocínio lógico e trabalhar conceitos introdutórios de lógica de programação de forma lúdica.
 
 ## 2. Pré-requisitos e acessos
 
@@ -143,26 +170,7 @@ O GameMaker consultará o backend para verificar o resultado da autenticação.
 2. Confira que `BACKEND_URL` no `Backend/.env` aponta para `http://127.0.0.1:8000` e inicie ou reinicie o backend após colocar o build na pasta. O FastAPI monta `/jogo/` quando encontra o `index.html` na inicialização.
 3. Abra [http://127.0.0.1:8000/jogo/](http://127.0.0.1:8000/jogo/) no Firefox. Clique em **Entrar com Google**, depois na seta no canto superior esquerdo. Conclua o login na outra aba e volte ao jogo.
 
-O HTML5 resolve as chamadas à API na mesma origem que entrega o jogo. Use o endereço da etapa 3 para testar a integração. O servidor de prévia do GameMaker pode ser usado para conferir a compilação, mas não serve as rotas da API.
-
-### 4.4 Preparar a publicação no Render
-
-Gere o pacote HTML5 a partir da mesma versão do código que será publicada. Confira os arquivos da exportação antes de incluí-los no Git. A branch selecionada no Render precisa conter o FastAPI com a rota `/jogo/` e o build em `Backend/Build/html5/`. O Render instala as dependências do backend e usa a exportação pronta do GameMaker.
-
-| Configuração do Web Service | Valor |
-|---|---|
-| Runtime | Python |
-| Branch | Branch que contém o código e a exportação HTML5 |
-| Root Directory | `Backend` |
-| Build Command | `pip install -r requirements.txt` |
-| Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
-| Auto-Deploy | **Off**, para controlar os próximos deploys manualmente |
-
-No painel do serviço, configure `SUPABASE_URL`, `SUPABASE_KEY` e `SUPABASE_SERVICE_ROLE_KEY` com os valores autorizados. Defina `BACKEND_URL` como a origem HTTPS do serviço, sem `/jogo/`. A chave administrativa fica apenas no ambiente do backend. Como o jogo e a API usam a mesma origem, esse deploy dispensa `CORS_ALLOWED_ORIGINS`.
-
-Antes de testar o login publicado, autorize no Supabase a URL HTTPS de retorno em `/auth/callback`, incluindo o parâmetro dinâmico `flow_id` conforme a lista de redirecionamentos do projeto. Depois, abra `/jogo/` no endereço do Render e valide login, conclusão de fase, logout e retomada com uma conta de teste.
-
-Mantenha uma instância e um processo do Uvicorn enquanto as sessões estiverem em memória. Um reinício do serviço exige novo login. O progresso salvo fica no Supabase.
+Em `/jogo/`, o HTML5 usa a mesma origem para chamar a API. Para testar com **Executar (F5)** no alvo HTML5 do GameMaker, mantenha o backend em `http://127.0.0.1:8000` e use a prévia padrão em `http://127.0.0.1:51264`. No `Backend/.env` local, configure `CORS_ALLOWED_ORIGINS=http://127.0.0.1:51264` e reinicie o backend se a variável tiver mudado.
 
 ## 5. Executar os testes automatizados (T52)
 
@@ -318,3 +326,104 @@ Se o jogo tiver mais ou menos de 3 fases, ajuste `TOTAL_LEVELS` no `.env`.
 | Erro de redirect URL | Conferir os endereços autorizados no Supabase |
 | Dependência não encontrada | Executar novamente `pip install -r requirements.txt` |
 | Porta 8000 ocupada | Verificar se outro processo está utilizando a porta |
+
+## 8. Planejamento
+
+Esta seção reúne os principais artefatos da etapa de planejamento do projeto.
+
+### 8.1 Requisitos funcionais
+
+| ID | Descrição | Prioridade |
+| :--- | :--- | :--- |
+| **RF01** | O sistema deve permitir que o usuário se cadastre | Essencial |
+| **RF02** | O sistema deve permitir que o usuário realize “login” | Essencial |
+| **RF03** | O sistema deve permitir que o usuário realize “logout” | Importante |
+| **RF04** | O sistema deve permitir que o usuário insira comandos de movimento a sequência | Essencial |
+| **RF05** | O sistema deve permitir que o usuário limpe a sequência | Desejável |
+| **RF06** | O sistema deve exibir a sequência de comandos na tela | Essencial |
+| **RF07** | O sistema deve permitir que o usuário remova comandos de movimento da sequência | Essencial |
+| **RF08** | O sistema deve iniciar a execução de sequência de movimentos quando o jogador apertar “Play” | Essencial |
+| **RF09** | O sistema deve mover o personagem bloco a bloco de acordo com a sequência de movimentos definida | Essencial |
+| **RF10** | O sistema deve interromper a execução caso o personagem colida com algum obstáculo ou saia do mapa | Essencial |
+| **RF11** | O sistema deve notificar “derrota” caso o personagem colida com algum obstáculo ou saia do mapa | Desejável |
+| **RF12** | O sistema deve notificar “vitória” caso o personagem chegue ao objetivo final | Desejável |
+| **RF13** | O sistema deve reiniciar a fase caso o personagem não chegue ao objetivo final | Importante |
+| **RF14** | O sistema deve avançar de fase caso o personagem chegue ao objetivo final | Desejável |
+| **RF15** | O sistema deve persistir a fase que o jogador se encontra | Importante |
+
+### 8.2 Diagrama de casos de uso
+
+O diagrama abaixo representa as principais ações disponíveis ao usuário no sistema, incluindo autenticação e interação com a sequência de movimentos.
+
+<img alt="arquitetura de caso de uso" src="./views/assets/diagrama-caso-de-uso.jpeg" />
+
+Entre as principais ações do usuário estão:
+
+- cadastrar-se;
+- realizar login;
+- realizar logout;
+- inserir movimentos na sequência;
+- remover movimentos da sequência;
+- limpar a sequência;
+- executar os movimentos.
+
+### 8.3 Diagrama de classes
+
+O diagrama de classes apresenta as principais entidades inicialmente identificadas para o sistema:
+
+- **Usuário**
+- **Fase**
+- **Personagem**
+- **Tabuleiro**
+- **Sequência de Comandos**
+
+<img alt="diagrama de classes" src="./views/assets/diagrama-classes.jpeg" />
+
+A modelagem poderá ser refinada ao longo do desenvolvimento conforme os requisitos e decisões de implementação forem validados.
+
+### 8.4 Arquitetura de alto nível
+
+<img width="992" height="396" alt="arquitetura de alto nivel" src="./views/assets/arquitetura-alto-nivel.png" />
+
+### 8.5 Tecnologias
+
+A tabela apresenta as tecnologias usadas na implementação. No planejamento inicial, o Trello foi indicado para gerenciamento de tarefas e parte da pilha ainda estava em definição.
+
+| Categoria | Tecnologia |
+|---|---|
+| Jogo e interface | GameMaker e GML, com alvos Windows e HTML5 |
+| Backend | Python, FastAPI e Uvicorn |
+| Banco de dados | PostgreSQL no Supabase |
+| Autenticação | Google OAuth com Supabase Auth |
+| Testes automatizados | `unittest`, `coverage.py` e suítes GML, conforme a seção 5 |
+| Versionamento | Git e GitHub |
+| Gerenciamento de tarefas | ClickUp e quadro de projeto no GitHub |
+| Hospedagem Web | Render |
+
+## 9. Cronograma
+
+| Semana            | Atividades                                                                                                                                                                         |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **08/09 a 14/09** | Reuniões entre os integrantes do grupo para análise das propostas disponíveis, definição inicial da ideia e levantamento de requisitos.                                            |
+| **15/09 a 21/09** | Reunião com o professor no dia **15/09** para apresentação e discussão da proposta. Continuação das reuniões do grupo para refinamento da ideia e dos requisitos.                  |
+| **22/09 a 28/09** | Finalização do planejamento: requisitos funcionais, arquitetura, tecnologias, estratégia de testes, organização do GitHub/Kanban e cronograma. **Entrega do Planejamento: 28/09.** |
+| **29/09 a 05/10** | Configuração inicial do projeto e desenvolvimento da estrutura básica do jogo.                                                                                                     |
+| **06/10 a 12/10** | Desenvolvimento da sequência de comandos e da lógica principal de movimentação.                                                                                                    |
+| **13/10 a 16/10** | Integração das funcionalidades, implementação da primeira fase, testes e correções. **Entrega da Sprint 1: 16/10.**                                                                |
+| **17/10 a 23/10** | Implementação de obstáculos e ajustes apontados após a Sprint 1.                                                                                                                   |
+| **24/10 a 30/10** | Desenvolvimento e testes da segunda fase.                                                                                                                                          |
+| **31/10 a 06/11** | Desenvolvimento e testes da terceira fase.                                                                                                                                         |
+| **07/11 a 13/11** | Desenvolvimento e integração das funcionalidades de usuário, autenticação e persistência.                                                                                          |
+| **14/11 a 20/11** | Melhorias na interface e integração geral das funcionalidades.                                                                                                                     |
+| **21/11 a 27/11** | Testes automatizados, análise de cobertura, correção de bugs e ajustes finais.                                                                                                     |
+| **28/11 a 30/11** | Revisão final, documentação e preparação da apresentação. **Entrega da Sprint 2: 30/11.**                                                                                          |
+
+## 10. Equipe
+
+| Integrante                         | RA      |
+| ---------------------------------- | ------- |
+| Augusto Thiago dos Santos Laureano | 2565781 |
+| Beatriz Milanezi Lopes             | 2588420 |
+| Jefferson Lima Silva               | 2601419 |
+| Nádia Akemi Yuzawa                 | 2576279 |
+| Vitor Akio Suguimoto Kaneko        | 2576350 |
