@@ -44,6 +44,15 @@ if (!global.todas_fases_concluidas) {
     }
 
     // AGUARDANDO LOGIN
+    else if (login_state == LoginState.WAITING_BROWSER && os_browser != browser_not_a_browser) {
+        draw_set_color(c_white);
+        if (flow_id == "") {
+            draw_text(cx, cy, "Preparando login...");
+        } else {
+            draw_text(cx, cy, "Clique na seta no canto superior esquerdo");
+            draw_text(cx, cy + 40, "para abrir o login em outra aba.");
+        }
+    }
     else if (login_state == LoginState.WAITING_BROWSER) {
 
         draw_set_color(c_white);

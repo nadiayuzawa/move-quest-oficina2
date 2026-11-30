@@ -144,6 +144,8 @@ backend_url = "http://127.0.0.1:8000";
 
 O GameMaker consultará o backend para verificar o resultado da autenticação.
 
+Para testar com o alvo **HTML5**, confirme o endereço do jogo na barra do navegador. Se o GameMaker servir o jogo em `http://127.0.0.1:51264`, adicione `CORS_ALLOWED_ORIGINS=http://127.0.0.1:51264` ao `Backend/.env` local e reinicie o backend. Use o protocolo, o host e a porta exatos da aba, sem o caminho `/index.html`. A variável aceita várias origens explícitas separadas por vírgula. Sem a variável, o backend continua sem liberar requisições de outras origens.
+
 **Observação:** o backend precisa permanecer em execução enquanto o jogo estiver utilizando os serviços de autenticação locais.
 
 ## 5. Executar os testes automatizados (T52)
@@ -157,7 +159,7 @@ $python = '.\Backend\venv\Scripts\python.exe'
 & $python -B -m unittest discover -s Backend/tests -v
 ```
 
-A suíte verifica autenticação, avanço de fase e rotas de progresso. Ela usa dados fictícios e simula os clientes do Supabase. Pode ser executada sem o arquivo `.env` e sem iniciar o Uvicorn. O resultado esperado é `Ran 18 tests` seguido de `OK`.
+A suíte verifica autenticação, CORS, avanço de fase e rotas de progresso. Ela usa dados fictícios e simula os clientes do Supabase. Pode ser executada sem o arquivo `.env` e sem iniciar o Uvicorn. O resultado esperado é `Ran 20 tests` seguido de `OK`.
 
 ### 5.2 Cobertura do backend
 
@@ -207,10 +209,10 @@ O executor inicia uma API simulada em uma porta temporária de `127.0.0.1`. Ele 
 
 | Suíte | Resultado |
 |---|---:|
-| Backend | 18 testes aprovados |
+| Backend | 20 testes aprovados |
 | GameMaker | 23 verificações aprovadas |
 | Integração GameMaker–API simulada | 2 testes aprovados |
-| Cobertura combinada de `Backend/app/main.py` | 81,05% |
+| Cobertura combinada de `Backend/app/main.py` medida no fechamento da T52 | 81,05% |
 
 ## 6. Referência de configuração
 

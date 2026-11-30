@@ -8,6 +8,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 from supabase import create_client, Client
@@ -63,6 +64,19 @@ app = FastAPI(
     description="Autenticação Google com Supabase",
     version="1.0.0"
 )
+
+cors_allowed_origins = [
+    origin
+    for value in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",")
+    if (origin := value.strip()) and origin != "*"
+]
+if cors_allowed_origins:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_allowed_origins,
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
+    )
 
 # Protótipo local.
 # Em produção, utilizar Redis ou banco compartilhado.

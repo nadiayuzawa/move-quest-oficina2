@@ -7,6 +7,16 @@ enum LoginState {
 }
 
 login_state = LoginState.IDLE;
+link_login_web = -1;
+
+remover_link_login_web = function()
+{
+    if (link_login_web != -1 && clickable_exists(link_login_web))
+    {
+        clickable_delete(link_login_web);
+    }
+    link_login_web = -1;
+};
 
 backend_url = "http://127.0.0.1:8000";
 

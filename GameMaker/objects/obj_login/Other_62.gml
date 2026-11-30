@@ -18,8 +18,17 @@ if (request_id == request_start) {
 
         flow_id = response.flow_id;
 
-        // Abre o navegador para login Google
-        url_open(response.login_url);
+        if (os_browser != browser_not_a_browser)
+        {
+            remover_link_login_web();
+            link_login_web = clickable_add_ext(
+                16, 16, sprite_get_tpe(spr_play, 0), response.login_url, "_blank", "", 1, 2
+            );
+        }
+        else
+        {
+            url_open(response.login_url);
+        }
 
         // Agenda consulta de status
         alarm[0] = 30;
@@ -54,6 +63,7 @@ if (request_id == request_status) {
         );
 
         if (response.status == "success") {
+            remover_link_login_web();
 
             // Login concluído
             login_state = LoginState.AUTHENTICATED;
@@ -88,6 +98,7 @@ if (request_id == request_status) {
 
             login_state = LoginState.ERROR;
             login_message = "Falha na autenticacao.";
+            remover_link_login_web();
 
         }
 
@@ -95,6 +106,7 @@ if (request_id == request_status) {
 
         login_state = LoginState.ERROR;
         login_message = "Erro ao consultar login.";
+        remover_link_login_web();
 
         show_debug_message(
             "Erro ao consultar status: " +
