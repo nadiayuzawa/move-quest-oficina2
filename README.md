@@ -1,23 +1,23 @@
-# Move Quest — Guia de configuração para desenvolvedores
+<h1 align="center">🎮 Move Quest 🎮</h1> 
 
 > **[Jogar Move Quest na Web](https://move-quest-oficina2.onrender.com/jogo/)**
 
-## 1. Visão geral do Move Quest
+## 1. Visão geral
 
 Projeto desenvolvido para a disciplina **Oficina de Integração 2**, em parceria com o projeto de extensão **ELLP — Ensino Lúdico de Lógica e Programação**.
 
 A proposta consiste no desenvolvimento de um jogo educativo em que o jogador deverá criar uma sequência de comandos para movimentar um personagem por um tabuleiro até alcançar um objetivo.
 
-Este documento apresenta as instruções para desenvolvedores que desejam acessar o ambiente do Move Quest, configurar as credenciais necessárias e executar o backend responsável pela autenticação Google.
+Este documento apresenta instruções para desenvolvedores que desejam acessar o ambiente do Move Quest, configurar as credenciais necessárias e executar o backend responsável pela autenticação Google. Assim como, compreender como o projeto foi planejado e desenvolvido.
 
 - **Backend** — Python + FastAPI
 - **Autenticação** — Google OAuth + Supabase Auth
 - **Banco de dados** — Supabase PostgreSQL
 - **Cliente** — GameMaker (Windows e HTML5)
 
-### Sobre o projeto
+###  Sobre o jogo
 
-O jogo será composto por um tabuleiro dividido em células. Em cada fase, o personagem inicia em uma determinada posição e deverá chegar até um objetivo localizado em outro ponto do mapa.
+O jogo é composto por um tabuleiro dividido em células. Em cada fase, o personagem inicia em uma determinada posição e deverá chegar até um objetivo localizado em outro ponto do mapa.
 
 Para movimentar o personagem, o jogador poderá inserir quatro tipos de comandos:
 
@@ -26,7 +26,7 @@ Para movimentar o personagem, o jogador poderá inserir quatro tipos de comandos
 - ⬅️ Esquerda
 - ➡️ Direita
 
-Os comandos escolhidos serão adicionados a uma sequência. Depois de finalizar a programação, o jogador poderá pressionar **Play** para que o personagem execute os movimentos na ordem definida.
+Os comandos escolhidos serão adicionados a uma sequência. Depois de finalizar a programação, o jogador poderá pressionar ▶️ (**Play**) para que o personagem execute os movimentos na ordem definida.
 
 A proposta inicial prevê **três fases**, com aumento gradual de dificuldade:
 
@@ -38,7 +38,7 @@ O objetivo é estimular o raciocínio lógico e trabalhar conceitos introdutóri
 
 ## 2. Pré-requisitos e acessos
 
-Para executar o projeto, o desenvolvedor precisa ter acesso a:
+Para executar o projeto localmente, o desenvolvedor precisa ter acesso a:
 
 | Serviço | Finalidade |
 |---|---|
@@ -172,7 +172,7 @@ O GameMaker consultará o backend para verificar o resultado da autenticação.
 
 Em `/jogo/`, o HTML5 usa a mesma origem para chamar a API. Para testar com **Executar (F5)** no alvo HTML5 do GameMaker, mantenha o backend em `http://127.0.0.1:8000` e use a prévia padrão em `http://127.0.0.1:51264`. No `Backend/.env` local, configure `CORS_ALLOWED_ORIGINS=http://127.0.0.1:51264` e reinicie o backend se a variável tiver mudado.
 
-## 5. Executar os testes automatizados (T52)
+## 5. Execução dos testes automatizados
 
 Execute os comandos abaixo no PowerShell, a partir da raiz do repositório na branch `master`. Para os comandos Python, use o ambiente virtual com as dependências do backend instaladas, conforme a seção 3. Para as suítes do jogo e de integração, use o alvo Windows com VM no GameMaker.
 
@@ -236,7 +236,7 @@ O executor inicia uma API simulada em uma porta temporária de `127.0.0.1`. Ele 
 | Backend | 20 testes aprovados |
 | GameMaker | 23 verificações aprovadas |
 | Integração GameMaker–API simulada | 2 testes aprovados |
-| Cobertura combinada de `Backend/app/main.py` medida no fechamento da T52 | 81,05% |
+| Cobertura combinada de `Backend/app/main.py` medida no fechamento | 81,05% |
 
 ## 6. Referência de configuração
 
@@ -335,21 +335,22 @@ Esta seção reúne os principais artefatos da etapa de planejamento do projeto.
 
 | ID | Descrição | Prioridade |
 | :--- | :--- | :--- |
-| **RF01** | O sistema deve permitir que o usuário se cadastre | Essencial |
-| **RF02** | O sistema deve permitir que o usuário realize “login” | Essencial |
-| **RF03** | O sistema deve permitir que o usuário realize “logout” | Importante |
-| **RF04** | O sistema deve permitir que o usuário insira comandos de movimento a sequência | Essencial |
-| **RF05** | O sistema deve permitir que o usuário limpe a sequência | Desejável |
-| **RF06** | O sistema deve exibir a sequência de comandos na tela | Essencial |
-| **RF07** | O sistema deve permitir que o usuário remova comandos de movimento da sequência | Essencial |
-| **RF08** | O sistema deve iniciar a execução de sequência de movimentos quando o jogador apertar “Play” | Essencial |
-| **RF09** | O sistema deve mover o personagem bloco a bloco de acordo com a sequência de movimentos definida | Essencial |
-| **RF10** | O sistema deve interromper a execução caso o personagem colida com algum obstáculo ou saia do mapa | Essencial |
-| **RF11** | O sistema deve notificar “derrota” caso o personagem colida com algum obstáculo ou saia do mapa | Desejável |
-| **RF12** | O sistema deve notificar “vitória” caso o personagem chegue ao objetivo final | Desejável |
-| **RF13** | O sistema deve reiniciar a fase caso o personagem não chegue ao objetivo final | Importante |
-| **RF14** | O sistema deve avançar de fase caso o personagem chegue ao objetivo final | Desejável |
-| **RF15** | O sistema deve persistir a fase que o jogador se encontra | Importante |
+| RF01 | Permitir o cadastro e a autenticação de usuários por meio de uma conta Google. | Essencial  |
+| RF02 | Permitir que o usuário encerre sua sessão por meio da funcionalidade de logout. | Importante |
+| RF03 | Identificar unicamente cada usuário autenticado e associar seus dados e progresso à sua identificação. | Essencial  |
+| RF04 | Impedir que usuários não autenticados acessem as funcionalidades restritas do jogo. | Importante |
+| RF05 | Permitir que o usuário acesse e execute o jogo por meio de um navegador web. | Desejável  |
+| RF06 | Permitir inserir, visualizar e limpar comandos de movimento na sequência de programação. | Essencial  |
+| RF07 | Permitir iniciar a execução da sequência de comandos por meio do botão Play. | Essencial  |
+| RF08 | Movimentar o personagem bloco a bloco, conforme a sequência de comandos definida pelo usuário. | Essencial  |
+| RF09 | Interromper a execução da sequência quando o personagem colidir com obstáculos ou sair dos limites do mapa. | Essencial  |
+| RF10 | Identificar e notificar o usuário quando ocorrer uma vitória ou derrota durante a fase. | Desejável  |
+| RF11 | Permitir reiniciar a fase quando o personagem não alcançar o objetivo. | Importante |
+| RF12 | Avançar para a próxima fase quando o personagem alcançar o objetivo da fase atual. | Desejável  |
+| RF13 | Registrar e atualizar individualmente o progresso do usuário, incluindo a fase atual e o status de conclusão das fases. | Importante |
+| RF14 | Recuperar o progresso do usuário após a autenticação, permitindo retomar a última fase não concluída. | Essencial  |
+| RF15 | Desbloquear a próxima fase somente após a conclusão da fase anterior. | Importante |
+| RF16 | Garantir que os dados e o progresso de cada usuário sejam mantidos de forma independente dos demais usuários. | Essencial  |
 
 ### 8.2 Diagrama de casos de uso
 
@@ -383,7 +384,7 @@ A modelagem poderá ser refinada ao longo do desenvolvimento conforme os requisi
 
 ### 8.4 Arquitetura de alto nível
 
-<img width="992" height="396" alt="arquitetura de alto nivel" src="./views/assets/arquitetura-alto-nivel.png" />
+<img alt="arquitetura de alto nivel" src="./views/assets/arquitetura-alto-nivel.png" />
 
 ### 8.5 Tecnologias
 
@@ -400,7 +401,7 @@ A tabela apresenta as tecnologias usadas na implementação. No planejamento ini
 | Gerenciamento de tarefas | GitHub Projects |
 | Hospedagem Web | Render |
 
-### Quadro Kanban
+### 8.6 Quadro Kanban
 
 A equipe acompanha as tarefas no quadro Kanban [move-quest-project](https://github.com/users/nadiayuzawa/projects/4), disponível na aba **Projects** do repositório. Os cartões são vinculados às issues correspondentes. Assim, a equipe pode acompanhar o status de cada tarefa no quadro e abrir a issue pelo cartão para consultar a descrição e o histórico da entrega.
 
