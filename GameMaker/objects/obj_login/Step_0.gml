@@ -28,7 +28,7 @@ if (mouse_check_button_pressed(mb_left)) {
             flow_id = "";
 
             request_start = http_get(
-                backend_url + "/auth/start"
+                global.backend_url + "/auth/start"
             );
 
             show_debug_message("CLIQUE NO LOGIN DETECTADO");

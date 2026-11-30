@@ -129,24 +129,40 @@ Com o backend em execução:
 
 1. Abra o GameMaker.
 2. Abra o projeto `moveQuestOficina.yyp`.
-3. Verifique se o endereço do backend está configurado como:
-
-```gml
-backend_url = "http://127.0.0.1:8000";
-```
-
-4. Execute o jogo pelo GameMaker.
-5. Acesse a interface de login.
-6. Clique em Entrar com Google.
-7. O navegador padrão será aberto.
-8. Selecione uma conta Google autorizada.
-9. Após a autenticação, retorne ao jogo.
+3. Selecione **Windows** e execute o jogo. O endereço local da API é definido em `GameMaker/scripts/scr_progresso/scr_progresso.gml`.
+4. Na interface de login, clique em **Entrar com Google**. O navegador padrão será aberto.
+5. Selecione uma conta Google autorizada e retorne ao jogo após a autenticação.
 
 O GameMaker consultará o backend para verificar o resultado da autenticação.
 
-Para testar com o alvo **HTML5**, confirme o endereço do jogo na barra do navegador. Se o GameMaker servir o jogo em `http://127.0.0.1:51264`, adicione `CORS_ALLOWED_ORIGINS=http://127.0.0.1:51264` ao `Backend/.env` local e reinicie o backend. Use o protocolo, o host e a porta exatos da aba, sem o caminho `/index.html`. A variável aceita várias origens explícitas separadas por vírgula. Sem a variável, o backend continua sem liberar requisições de outras origens.
-
 **Observação:** o backend precisa permanecer em execução enquanto o jogo estiver utilizando os serviços de autenticação locais.
+
+### 4.3 Executar a versão HTML5 em /jogo/
+
+1. No GameMaker, selecione o alvo **HTML5** e gere o pacote local. Se o GameMaker gerar um ZIP, descompacte-o. Coloque o `index.html`, a pasta `html5game/` e os demais arquivos Web da exportação diretamente em `Backend/Build/html5/`. Essa subpasta é a exceção à regra que ignora pastas `Build` no Git.
+2. Confira que `BACKEND_URL` no `Backend/.env` aponta para `http://127.0.0.1:8000` e inicie ou reinicie o backend após colocar o build na pasta. O FastAPI monta `/jogo/` quando encontra o `index.html` na inicialização.
+3. Abra [http://127.0.0.1:8000/jogo/](http://127.0.0.1:8000/jogo/) no Firefox. Clique em **Entrar com Google**, depois na seta no canto superior esquerdo. Conclua o login na outra aba e volte ao jogo.
+
+O HTML5 resolve as chamadas à API na mesma origem que entrega o jogo. Use o endereço da etapa 3 para testar a integração. O servidor de prévia do GameMaker pode ser usado para conferir a compilação, mas não serve as rotas da API.
+
+### 4.4 Preparar a publicação no Render
+
+Gere o pacote HTML5 a partir da mesma versão do código que será publicada. Confira os arquivos da exportação antes de incluí-los no Git. A branch selecionada no Render precisa conter o FastAPI com a rota `/jogo/` e o build em `Backend/Build/html5/`. O Render instala as dependências do backend e usa a exportação pronta do GameMaker.
+
+| Configuração do Web Service | Valor |
+|---|---|
+| Runtime | Python |
+| Branch | Branch que contém o código e a exportação HTML5 |
+| Root Directory | `Backend` |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+| Auto-Deploy | **Off**, para controlar os próximos deploys manualmente |
+
+No painel do serviço, configure `SUPABASE_URL`, `SUPABASE_KEY` e `SUPABASE_SERVICE_ROLE_KEY` com os valores autorizados. Defina `BACKEND_URL` como a origem HTTPS do serviço, sem `/jogo/`. A chave administrativa fica apenas no ambiente do backend. Como o jogo e a API usam a mesma origem, esse deploy dispensa `CORS_ALLOWED_ORIGINS`.
+
+Antes de testar o login publicado, autorize no Supabase a URL HTTPS de retorno em `/auth/callback`, incluindo o parâmetro dinâmico `flow_id` conforme a lista de redirecionamentos do projeto. Depois, abra `/jogo/` no endereço do Render e valide login, conclusão de fase, logout e retomada com uma conta de teste.
+
+Mantenha uma instância e um processo do Uvicorn enquanto as sessões estiverem em memória. Um reinício do serviço exige novo login. O progresso salvo fica no Supabase.
 
 ## 5. Executar os testes automatizados (T52)
 

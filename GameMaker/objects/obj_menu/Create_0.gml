@@ -71,7 +71,6 @@ if (!variable_global_exists("logged_in")) {
 }
 
 // Configuração do logout
-backend_url = "http://127.0.0.1:8000";
 
 logout_pending = false;
 logout_request = -1;

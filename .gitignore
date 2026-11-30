@@ -63,6 +63,9 @@ Temporary Items
 
 # GMRT build directory
 Build
+!/Backend/Build/
+/Backend/Build/*
+!/Backend/Build/html5/
 
 
 # Environment variables and secrets

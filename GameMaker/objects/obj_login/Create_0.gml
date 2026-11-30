@@ -18,11 +18,6 @@ remover_link_login_web = function()
     link_login_web = -1;
 };
 
-backend_url = "http://127.0.0.1:8000";
-
-// Compartilha o endereço com o restante do jogo (scr_progresso)
-global.backend_url = backend_url;
-
 flow_id = "";
 login_token = "";
 if (!variable_global_exists("session_token")) global.session_token = "";
@@ -52,7 +47,3 @@ if (!variable_global_exists("player_id")) {
 if (!variable_global_exists("todas_fases_concluidas")) {
     global.todas_fases_concluidas = false;
 }
-
-// Configuração do logout
-backend_url = "http://127.0.0.1:8000";
-

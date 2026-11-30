@@ -89,7 +89,7 @@ if (global.logged_in) {
             });
 
             logout_request = http_request(
-                backend_url + "/auth/logout",
+                global.backend_url + "/auth/logout",
                 "POST",
                 headers,
                 body

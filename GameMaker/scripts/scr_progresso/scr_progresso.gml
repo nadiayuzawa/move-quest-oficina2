@@ -2,8 +2,8 @@
 // O progresso fica no banco (via backend). Aqui existe uma cópia local
 // para o jogo consultar sem esperar a rede.
 
-// Endereço do backend (o obj_login sobrescreve com o valor dele).
-global.backend_url = "http://127.0.0.1:8000";
+// No HTML5, as rotas começam com / e usam a origem que serve o jogo.
+global.backend_url = os_browser == browser_not_a_browser ? "http://127.0.0.1:8000" : "";
 
 global.progresso_ultima_fase = 1;      // fase em que o jogador deve continuar
 global.progresso_concluidas  = [];     // números das fases já concluídas, ex.: [1, 2]

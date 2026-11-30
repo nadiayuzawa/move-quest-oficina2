@@ -13,6 +13,7 @@ from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from supabase import create_client, Client
 
@@ -26,6 +27,7 @@ BASE_DIR = Path(__file__).resolve().parent
 BACKEND_DIR = BASE_DIR.parent
 
 TEMPLATES_DIR = BASE_DIR / "templates"
+HTML5_BUILD_DIR = BACKEND_DIR / "Build" / "html5"
 
 load_dotenv(dotenv_path=BACKEND_DIR / ".env")
 
@@ -68,6 +70,9 @@ app = FastAPI(
     description="Autenticação Google com Supabase",
     version="1.0.0"
 )
+
+if (HTML5_BUILD_DIR / "index.html").is_file():
+    app.mount("/jogo", StaticFiles(directory=HTML5_BUILD_DIR, html=True), name="jogo")
 
 cors_allowed_origins = [
     origin
