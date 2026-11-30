@@ -4,11 +4,13 @@
 
 ## 1. Visão geral
 
-Projeto desenvolvido para a disciplina **Oficina de Integração 2**, em parceria com o projeto de extensão **ELLP — Ensino Lúdico de Lógica e Programação**.
+O projeto foi desenvolvido para a disciplina **Oficina de Integração 2**, em parceria com o projeto de extensão **ELLP — Ensino Lúdico de Lógica e Programação**.
 
-A proposta consiste no desenvolvimento de um jogo educativo em que o jogador deverá criar uma sequência de comandos para movimentar um personagem por um tabuleiro até alcançar um objetivo.
+**Proposta original:** Desenvolver uma ferramenta visual que permita programar os movimentos de um pequeno personagem pela tela, utilizando comandos básicos de movimentação: frente, trás, direita e esquerda. O controle poderia ser realizado por meio de botões na tela ou pelas setas do teclado.
 
-Este documento apresenta instruções para desenvolvedores que desejam acessar o ambiente do Move Quest, configurar as credenciais necessárias e executar o backend responsável pela autenticação Google. Assim como, compreender como o projeto foi planejado e desenvolvido.
+**Proposta adaptada:** A proposta consiste no desenvolvimento do Move Quest, um jogo educativo no qual o jogador deve elaborar uma sequência de comandos para movimentar um personagem por um tabuleiro, superar desafios e alcançar um objetivo. Dessa forma, o jogo busca estimular o raciocínio lógico e o pensamento computacional por meio de uma experiência lúdica e interativa.
+
+Este documento tem como objetivo orientar os desenvolvedores na configuração e execução do ambiente do Move Quest, apresentando os procedimentos necessários para acessar o projeto, configurar as credenciais e executar o backend responsável pela autenticação de usuários por meio do Google. Além disso, busca documentar o planejamento, a estrutura e os aspectos técnicos envolvidos no desenvolvimento do projeto.
 
 - **Backend** — Python + FastAPI
 - **Autenticação** — Google OAuth + Supabase Auth
