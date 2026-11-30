@@ -6,7 +6,7 @@
 
 O projeto foi desenvolvido para a disciplina **Oficina de Integração 2**, em parceria com o projeto de extensão **ELLP — Ensino Lúdico de Lógica e Programação**.
 
-**Proposta original:** Desenvolver uma ferramenta visual que permita programar os movimentos de um pequeno personagem pela tela, utilizando comandos básicos de movimentação: frente, trás, direita e esquerda. O controle poderia ser realizado por meio de botões na tela ou pelas setas do teclado.
+**Proposta original:** Ferramenta visual para programação de um pequeno personagem que permita andar pela tela usando comandos básicos (frente, trás, direita, esquerda). O controle pode ser feito com botões na tela ou setas do teclado.
 
 **Proposta adaptada:** A proposta consiste no desenvolvimento do Move Quest, um jogo educativo no qual o jogador deve elaborar uma sequência de comandos para movimentar um personagem por um tabuleiro, superar desafios e alcançar um objetivo. Dessa forma, o jogo busca estimular o raciocínio lógico e o pensamento computacional por meio de uma experiência lúdica e interativa.
 
