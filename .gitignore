@@ -69,6 +69,7 @@ Build
 .env
 .env.*
 !.env.example
+/Backend/venv/
 
 # Compiled Python files
 *.py[cod]

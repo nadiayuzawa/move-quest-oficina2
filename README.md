@@ -1,8 +1,15 @@
 # Move Quest — Guia de configuração para desenvolvedores
 
+## 1. Visão geral do Move Quest
+
 Este documento apresenta as instruções para desenvolvedores que desejam acessar o ambiente do Move Quest, configurar as credenciais necessárias e executar o backend responsável pela autenticação Google.
 
-## 1. Acessos necessários
+- **Backend** — Python + FastAPI
+- **Autenticação** — Google OAuth + Supabase Auth
+- **Banco de dados** — Supabase PostgreSQL
+- **Cliente** — GameMaker (Windows)
+
+## 2. Pré-requisitos e acessos
 
 Para executar o projeto, o desenvolvedor precisa ter acesso a:
 
@@ -16,99 +23,49 @@ Para executar o projeto, o desenvolvedor precisa ter acesso a:
 
 O administrador do projeto deverá conceder os acessos individuais aos desenvolvedores.
 
-## 2. Como acessar o Supabase
-
-1. Acesse https://supabase.com/dashboard.
-2. Entre com sua conta autorizada.
-3. Localize o projeto Move Quest.
-4. Abra o projeto.
-
-### 2.1 Obter a URL e a chave pública
-
-No painel do projeto:
-
-1. Acesse **Project Settings**.
-2. Entre em **API Keys**.
-3. Localize **Project URL**.
-4. Copie o endereço.
-5. Localize **Publishable Key**.
-6. Copie a chave pública.
-
-Esses valores serão utilizados nas variáveis de ambiente do backend.
-
-### 2.2 Obter a chave secreta
-
-Ainda em **Project Settings → API Keys**:
-
-1. Localize a seção **Secret Keys**.
-2. Identifique a chave utilizada pelo backend.
-3. Solicite ao administrador a disponibilização segura dessa credencial, caso sua conta não tenha permissão para acessá-la.
-
-**Importante:** a chave secreta não deve ser compartilhada pelo GitHub, incluída no código-fonte ou enviada ao GameMaker. Ela deve ser disponibilizada somente aos desenvolvedores autorizados que realmente precisam executar o backend localmente.
-
-## 3. Configurar o arquivo .env
-
-Na pasta Backend, crie um arquivo chamado `.env`.
-
-Utilize o seguinte modelo:
-
-```env
-SUPABASE_URL=https://SEU-PROJETO.supabase.co
-
-SUPABASE_KEY=sb_publishable_SUA_CHAVE
-
-SUPABASE_SECRET_KEY=sb_secret_SUA_CHAVE
-
-BACKEND_URL=http://127.0.0.1:8000
-```
-
-Substitua os valores de exemplo pelas credenciais disponibilizadas pelo administrador.
-
-| Variável | Origem |
-|---|---|
-| SUPABASE_URL | Supabase → Project Settings → API Keys |
-| SUPABASE_KEY | Supabase → Publishable Key |
-| SUPABASE_SECRET_KEY | Supabase → Secret Keys, mediante autorização |
-| BACKEND_URL | Endereço local do backend |
-
-O arquivo `.env` é individual para cada desenvolvedor e não deve ser enviado ao repositório.
-
-## 4. Configuração do Google OAuth
-
-O Google OAuth já está configurado no projeto Supabase.
-
-O desenvolvedor não precisa criar outro aplicativo OAuth nem gerar novas credenciais para executar o projeto.
-
-Caso precise consultar as configurações:
-
-1. Acesse https://console.cloud.google.com/.
-2. Entre no projeto Google Cloud do Move Quest.
-3. Acesse Google Auth Platform.
-4. Consulte a seção Clients para visualizar o cliente OAuth cadastrado, conforme suas permissões.
-
-As credenciais Client ID e Client Secret são administradas pelo responsável pelo projeto e já estão cadastradas no Supabase.
-
-### 4.1 Usuários de teste
-
-Se o aplicativo Google estiver em modo Testing:
-
-1. Acesse Google Auth Platform → Audience.
-2. Verifique se o e-mail do desenvolvedor está cadastrado em Test users.
-3. Caso não esteja, solicite ao administrador que o adicione.
-
-Sem essa autorização, o login poderá ser bloqueado pelo Google.
-
-## 5. Instalar e executar o backend Python
-
-### 5.1 Pré-requisitos
-
 Instale o Python:
 
 https://www.python.org/downloads/
 
 Recomenda-se utilizar Python 3.11 ou superior.
 
-### 5.2 Abrir a pasta Backend
+## 3. Preparar o backend
+
+### 3.1 Configuração automática no Windows
+
+Com Python 3.11 ou superior instalado, execute no PowerShell a partir da raiz do repositório:
+
+```powershell
+.\Backend\setup.ps1
+```
+
+O script cria ou reutiliza `Backend/venv`, instala as dependências de `requirements.txt` e prepara o `.env`. Um `.env` existente é preservado. Preencha localmente as variáveis que o script indicar. A verificação identifica campos ausentes, vazios ou com o valor do modelo e exibe apenas os nomes. O script informa o comando para iniciar o Uvicorn. Você pode repetir a configuração quando as dependências mudarem.
+
+### 3.2 Configurar o arquivo .env
+
+O script da seção anterior cria `Backend/.env` a partir de `Backend/.env.example` quando o arquivo ainda não existe. Na configuração manual, copie o mesmo modelo para `Backend/.env`. Substitua os valores de exemplo pelas credenciais disponibilizadas pelo administrador.
+
+| Variável | Origem |
+|---|---|
+| SUPABASE_URL | Supabase → Project Settings → API Keys |
+| SUPABASE_KEY | Supabase → Publishable Key |
+| SUPABASE_SERVICE_ROLE_KEY | Chave administrativa do Supabase fornecida pelo responsável do projeto |
+| BACKEND_URL | Endereço local do backend |
+
+O arquivo `.env` é individual para cada desenvolvedor e não deve ser enviado ao repositório. Consulte a seção 6.1 para localizar as credenciais do Supabase.
+
+### 3.3 Segurança das credenciais
+
+- Não enviar arquivos `.env` ao GitHub.
+- Não compartilhar Secret Keys publicamente.
+- Não inserir credenciais administrativas no GameMaker.
+- Não publicar o Client Secret do Google.
+- Utilizar somente credenciais disponibilizadas pelo administrador.
+- Não utilizar a chave secreta de produção em ambientes locais de desenvolvimento.
+
+Cada desenvolvedor deverá possuir suas próprias credenciais e permissões de acesso.
+
+### 3.4 Configuração manual
 
 No VS Code:
 
@@ -116,15 +73,13 @@ No VS Code:
 2. Entre na pasta Backend.
 3. Abra um terminal integrado.
 
-### 5.3 Criar ambiente virtual
-
-Execute:
+Crie o ambiente virtual em `Backend`:
 
 ```bash
 python -m venv venv
 ```
 
-### 5.4 Ativar ambiente virtual
+Ative o ambiente virtual no terminal que você está usando.
 
 Windows PowerShell:
 
@@ -138,15 +93,17 @@ Windows CMD:
 venv\Scripts\activate
 ```
 
-### 5.5 Instalar dependências
-
-Execute:
+Instale as dependências:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 5.6 Iniciar o servidor
+## 4. Executar o Move Quest
+
+### 4.1 Iniciar o backend e verificar a API
+
+No VS Code, abra a pasta `Backend` em um terminal integrado e ative o ambiente virtual conforme a seção 3.4.
 
 Execute:
 
@@ -160,36 +117,13 @@ Se a inicialização ocorrer corretamente, o backend estará disponível em:
 http://127.0.0.1:8000
 ```
 
-### 5.7 Verificar a API
-
 Acesse pelo navegador:
 
 http://127.0.0.1:8000/docs
 
 A documentação interativa do FastAPI permite consultar os endpoints disponibilizados pelo backend.
 
-### 5.8 Criar as tabelas de progresso
-
-O progresso do jogador (última fase e fases concluídas) fica no Supabase. Uma única vez:
-
-1. Abra o Supabase → **SQL Editor** → **New query**.
-2. Cole o conteúdo de `Backend/sql/progress.sql` e clique em **Run**.
-
-| Tabela | Conteúdo |
-|---|---|
-| `player_progress` | Última fase (`last_level`) de cada jogador |
-| `level_progress` | Status de conclusão de cada fase por jogador |
-
-Endpoints (visíveis em `/docs`):
-
-| Método | Rota | Função |
-|---|---|---|
-| GET | `/progress/{player_id}` | Retorna `last_level` e `completed_levels` |
-| POST | `/progress/complete` | Registra a fase concluída (`player_id`, `level`) e atualiza `last_level` |
-
-Se o jogo tiver mais ou menos de 3 fases, ajuste `TOTAL_LEVELS` no `.env`.
-
-## 6. Executar o jogo no GameMaker
+### 4.2 Executar o jogo no GameMaker
 
 Com o backend em execução:
 
@@ -210,49 +144,13 @@ backend_url = "http://127.0.0.1:8000";
 
 O GameMaker consultará o backend para verificar o resultado da autenticação.
 
-## 7. Ordem de execução
-
-Sempre que for desenvolver ou testar a autenticação localmente, siga esta ordem:
-
-| Ordem | Ação |
-|---|---|
-| 1 | Abrir o VS Code |
-| 2 | Acessar a pasta Backend |
-| 3 | Ativar o ambiente virtual |
-| 4 | Executar o backend Python |
-| 5 | Abrir o projeto no GameMaker |
-| 6 | Executar o jogo |
-| 7 | Testar o login Google |
-
 **Observação:** o backend precisa permanecer em execução enquanto o jogo estiver utilizando os serviços de autenticação locais.
 
-## 8. Problemas comuns
+## 5. Executar os testes automatizados (T52)
 
-| Problema | Possível solução |
-|---|---|
-| Erro de conexão com o backend | Verificar se o servidor Python está ativo |
-| Erro de credenciais Supabase | Conferir as variáveis do arquivo `.env` |
-| Acesso negado pelo Google | Verificar se o e-mail está em Test users |
-| Erro de redirect URL | Conferir os endereços autorizados no Supabase |
-| Dependência não encontrada | Executar novamente `pip install -r requirements.txt` |
-| Porta 8000 ocupada | Verificar se outro processo está utilizando a porta |
+Execute os comandos abaixo no PowerShell, a partir da raiz do repositório na branch `master`. Para os comandos Python, use o ambiente virtual com as dependências do backend instaladas, conforme a seção 3. Para as suítes do jogo e de integração, use o alvo Windows com VM no GameMaker.
 
-## 9. Segurança das credenciais
-
-- Não enviar arquivos `.env` ao GitHub.
-- Não compartilhar Secret Keys publicamente.
-- Não inserir credenciais administrativas no GameMaker.
-- Não publicar o Client Secret do Google.
-- Utilizar somente credenciais disponibilizadas pelo administrador.
-- Não utilizar a chave secreta de produção em ambientes locais de desenvolvimento.
-
-Cada desenvolvedor deverá possuir suas próprias credenciais e permissões de acesso.
-
-## 10. Executar os testes automatizados (T52)
-
-Execute os comandos abaixo no PowerShell, a partir da raiz do repositório na branch `master`. Para os comandos Python, use o ambiente virtual com as dependências do backend instaladas, conforme a seção 5. Para as suítes do jogo e de integração, use o alvo Windows com VM no GameMaker.
-
-### 10.1 Testes do backend
+### 5.1 Testes do backend
 
 ```powershell
 $python = '.\Backend\venv\Scripts\python.exe'
@@ -261,7 +159,7 @@ $python = '.\Backend\venv\Scripts\python.exe'
 
 A suíte verifica autenticação, avanço de fase e rotas de progresso. Ela usa dados fictícios e simula os clientes do Supabase. Pode ser executada sem o arquivo `.env` e sem iniciar o Uvicorn. O resultado esperado é `Ran 18 tests` seguido de `OK`.
 
-### 10.2 Cobertura do backend
+### 5.2 Cobertura do backend
 
 Instale o `coverage.py` no ambiente virtual e execute a suíte com a opção `--branch`. O filtro `--include` limita a medição a `Backend/app/main.py`. Os dados da medição ficam na pasta temporária do Windows.
 
@@ -275,7 +173,7 @@ if ($LASTEXITCODE -ne 0) { throw 'A suíte do backend falhou.' }
 
 A coluna `Cover` combina linhas executáveis e ramificações. A coluna `Missing` mostra as linhas e os caminhos não executados. O relatório retorna um código de erro se a cobertura ficar abaixo de 80%.
 
-### 10.3 Testes do GameMaker
+### 5.3 Testes do GameMaker
 
 1. Abra `GameMaker/moveQuestOficina.yyp` e use **Executar (F5)** para compilar. O menu normal deve abrir com **Entrar com Google**.
 2. No painel **Saída**, localize o caminho do `Runner.exe` usado pelo runtime e o caminho do `moveQuestOficina.win` gerado pela compilação. Copie os caminhos da sua máquina para as duas variáveis abaixo.
@@ -295,7 +193,7 @@ foreach ($suite in 'fila', 'movimento', 'colisao') {
 
 Cada suíte deve terminar com `0 falha(s)`. A fila tem 8 verificações, a movimentação e os limites têm 10, e a colisão e a chegada ao objetivo têm 5.
 
-### 10.4 Integração GameMaker–API
+### 5.4 Integração GameMaker–API
 
 Use o mesmo Runner e o mesmo arquivo `.win` da seção anterior:
 
@@ -305,7 +203,7 @@ Use o mesmo Runner e o mesmo arquivo `.win` da seção anterior:
 
 O executor inicia uma API simulada em uma porta temporária de `127.0.0.1`. Ele confere as requisições de leitura e gravação e confirma pelo log que o jogo processou as respostas. A execução usa dados fictícios e dispensa credenciais. O relatório deve indicar **2 testes aprovados**.
 
-### 10.5 Resultados verificados
+### 5.5 Resultados verificados
 
 | Suíte | Resultado |
 |---|---:|
@@ -314,11 +212,91 @@ O executor inicia uma API simulada em uma porta temporária de `127.0.0.1`. Ele 
 | Integração GameMaker–API simulada | 2 testes aprovados |
 | Cobertura combinada de `Backend/app/main.py` | 81,05% |
 
----
+## 6. Referência de configuração
 
-**Move Quest — Guia de desenvolvimento**
+### 6.1 Acessar o Supabase e localizar as credenciais
 
-Backend: Python + FastAPI  
-Autenticação: Google OAuth + Supabase Auth  
-Banco de dados: Supabase PostgreSQL  
-Cliente: GameMaker (Windows)
+1. Acesse https://supabase.com/dashboard.
+2. Entre com sua conta autorizada.
+3. Localize o projeto Move Quest.
+4. Abra o projeto.
+
+#### Obter a URL e a chave pública
+
+No painel do projeto:
+
+1. Acesse **Project Settings**.
+2. Entre em **API Keys**.
+3. Localize **Project URL**.
+4. Copie o endereço.
+5. Localize **Publishable Key**.
+6. Copie a chave pública.
+
+Esses valores serão utilizados nas variáveis de ambiente do backend.
+
+#### Obter a chave secreta
+
+Ainda em **Project Settings → API Keys**:
+
+1. Localize a seção **Secret Keys**.
+2. Identifique a chave utilizada pelo backend.
+3. Solicite ao administrador a disponibilização segura dessa credencial, caso sua conta não tenha permissão para acessá-la.
+
+**Importante:** a chave secreta não deve ser compartilhada pelo GitHub, incluída no código-fonte ou enviada ao GameMaker. Ela deve ser disponibilizada somente aos desenvolvedores autorizados que realmente precisam executar o backend localmente.
+
+### 6.2 Consultar a configuração do Google OAuth
+
+O Google OAuth já está configurado no projeto Supabase.
+
+O desenvolvedor não precisa criar outro aplicativo OAuth nem gerar novas credenciais para executar o projeto.
+
+Caso precise consultar as configurações:
+
+1. Acesse https://console.cloud.google.com/.
+2. Entre no projeto Google Cloud do Move Quest.
+3. Acesse Google Auth Platform.
+4. Consulte a seção Clients para visualizar o cliente OAuth cadastrado, conforme suas permissões.
+
+As credenciais Client ID e Client Secret são administradas pelo responsável pelo projeto e já estão cadastradas no Supabase.
+
+#### Usuários de teste
+
+Se o aplicativo Google estiver em modo Testing:
+
+1. Acesse Google Auth Platform → Audience.
+2. Verifique se o e-mail do desenvolvedor está cadastrado em Test users.
+3. Caso não esteja, solicite ao administrador que o adicione.
+
+Sem essa autorização, o login poderá ser bloqueado pelo Google.
+
+### 6.3 Criar as tabelas de progresso
+
+O progresso do jogador (última fase e fases concluídas) fica no Supabase. Uma única vez:
+
+1. Abra o Supabase → **SQL Editor** → **New query**.
+2. Cole o conteúdo de `Backend/sql/progress.sql` e clique em **Run**.
+
+| Tabela | Conteúdo |
+|---|---|
+| `player_progress` | Última fase (`last_level`) de cada jogador |
+| `level_progress` | Status de conclusão de cada fase por jogador |
+
+Endpoints (visíveis em `/docs`):
+
+| Método | Rota | Função |
+|---|---|---|
+| GET | `/progress/{player_id}` | Retorna `last_level` e `completed_levels` |
+| POST | `/progress/complete` | Registra a fase concluída (`player_id`, `level`) e atualiza `last_level` |
+
+Se o jogo tiver mais ou menos de 3 fases, ajuste `TOTAL_LEVELS` no `.env`.
+
+## 7. Problemas comuns
+
+| Problema | Possível solução |
+|---|---|
+| Erro de conexão com o backend | Verificar se o servidor Python está ativo |
+| Erro de credenciais Supabase | Conferir as variáveis do arquivo `.env` |
+| Acesso negado pelo Google | Verificar se o e-mail está em Test users |
+| Erro de redirect URL | Conferir os endereços autorizados no Supabase |
+| Dependência não encontrada | Executar novamente `pip install -r requirements.txt` |
+| Porta 8000 ocupada | Verificar se outro processo está utilizando a porta |
