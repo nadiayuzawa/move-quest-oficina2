@@ -397,8 +397,12 @@ A tabela apresenta as tecnologias usadas na implementação. No planejamento ini
 | Autenticação | Google OAuth com Supabase Auth |
 | Testes automatizados | `unittest`, `coverage.py` e suítes GML, conforme a seção 5 |
 | Versionamento | Git e GitHub |
-| Gerenciamento de tarefas | ClickUp e quadro de projeto no GitHub |
+| Gerenciamento de tarefas | GitHub Projects |
 | Hospedagem Web | Render |
+
+### Quadro Kanban
+
+A equipe acompanha as tarefas no quadro Kanban [move-quest-project](https://github.com/users/nadiayuzawa/projects/4), disponível na aba **Projects** do repositório. Os cartões são vinculados às issues correspondentes. Assim, a equipe pode acompanhar o status de cada tarefa no quadro e abrir a issue pelo cartão para consultar a descrição e o histórico da entrega.
 
 ## 9. Cronograma
 
