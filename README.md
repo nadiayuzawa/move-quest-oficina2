@@ -248,6 +248,72 @@ Sempre que for desenvolver ou testar a autenticação localmente, siga esta orde
 
 Cada desenvolvedor deverá possuir suas próprias credenciais e permissões de acesso.
 
+## 10. Executar os testes automatizados (T52)
+
+Execute os comandos abaixo no PowerShell, a partir da raiz do repositório na branch `master`. Para os comandos Python, use o ambiente virtual com as dependências do backend instaladas, conforme a seção 5. Para as suítes do jogo e de integração, use o alvo Windows com VM no GameMaker.
+
+### 10.1 Testes do backend
+
+```powershell
+$python = '.\Backend\venv\Scripts\python.exe'
+& $python -B -m unittest discover -s Backend/tests -v
+```
+
+A suíte verifica autenticação, avanço de fase e rotas de progresso. Ela usa dados fictícios e simula os clientes do Supabase. Pode ser executada sem o arquivo `.env` e sem iniciar o Uvicorn. O resultado esperado é `Ran 18 tests` seguido de `OK`.
+
+### 10.2 Cobertura do backend
+
+Instale o `coverage.py` no ambiente virtual e execute a suíte com a opção `--branch`. O filtro `--include` limita a medição a `Backend/app/main.py`. Os dados da medição ficam na pasta temporária do Windows.
+
+```powershell
+& $python -m pip install coverage
+$env:COVERAGE_FILE = Join-Path $env:TEMP ('movequest-coverage-' + [guid]::NewGuid())
+& $python -B -m coverage run --branch --include='*/app/main.py' -m unittest discover -s Backend/tests -v
+if ($LASTEXITCODE -ne 0) { throw 'A suíte do backend falhou.' }
+& $python -B -m coverage report -m --precision=2 --fail-under=80
+```
+
+A coluna `Cover` combina linhas executáveis e ramificações. A coluna `Missing` mostra as linhas e os caminhos não executados. O relatório retorna um código de erro se a cobertura ficar abaixo de 80%.
+
+### 10.3 Testes do GameMaker
+
+1. Abra `GameMaker/moveQuestOficina.yyp` e use **Executar (F5)** para compilar. O menu normal deve abrir com **Entrar com Google**.
+2. No painel **Saída**, localize o caminho do `Runner.exe` usado pelo runtime e o caminho do `moveQuestOficina.win` gerado pela compilação. Copie os caminhos da sua máquina para as duas variáveis abaixo.
+3. Execute as três suítes. O argumento `-output` grava as mensagens em um arquivo temporário. O comando aguarda o Runner encerrar antes de ler o relatório.
+
+```powershell
+$runner = 'C:\caminho\do\runtime\Runner.exe'
+$game = 'C:\caminho\da\compilacao\moveQuestOficina.win'
+
+foreach ($suite in 'fila', 'movimento', 'colisao') {
+    $log = Join-Path $env:TEMP ("movequest-$suite-" + [guid]::NewGuid() + '.log')
+    $argumentos = '-game "{0}" --testar-{1} -output "{2}"' -f $game, $suite, $log
+    Start-Process -FilePath $runner -ArgumentList $argumentos -Wait
+    Get-Content -LiteralPath $log -Encoding utf8 | Select-String '^\[(Fila|Movimento|Colisao)\]'
+}
+```
+
+Cada suíte deve terminar com `0 falha(s)`. A fila tem 8 verificações, a movimentação e os limites têm 10, e a colisão e a chegada ao objetivo têm 5.
+
+### 10.4 Integração GameMaker–API
+
+Use o mesmo Runner e o mesmo arquivo `.win` da seção anterior:
+
+```powershell
+& $python -B Backend/tests/run_progress_integration.py --runner $runner --game $game
+```
+
+O executor inicia uma API simulada em uma porta temporária de `127.0.0.1`. Ele confere as requisições de leitura e gravação e confirma pelo log que o jogo processou as respostas. A execução usa dados fictícios e dispensa credenciais. O relatório deve indicar **2 testes aprovados**.
+
+### 10.5 Resultados verificados
+
+| Suíte | Resultado |
+|---|---:|
+| Backend | 18 testes aprovados |
+| GameMaker | 23 verificações aprovadas |
+| Integração GameMaker–API simulada | 2 testes aprovados |
+| Cobertura combinada de `Backend/app/main.py` | 81,05% |
+
 ---
 
 **Move Quest — Guia de desenvolvimento**
